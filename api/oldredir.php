@@ -64,6 +64,10 @@ RewriteCond %{QUERY_STRING} (^|&)bo_table=client(&|$)
 RewriteRule ^bbs/board\.php$ /#about [R=301,NE,QSD,L]
 RewriteCond %{QUERY_STRING} (^|&)bo_table=work(&|$)
 RewriteRule ^bbs/board\.php$ /#works [R=301,NE,QSD,L]
+# every other old gnuboard page -> home
+RewriteRule ^bbs/ / [R=301,QSD,L]
+RewriteRule ^theme/(.*\.php|sample82/?)?$ / [R=301,QSD,L]
+RewriteRule ^(mobile|shop|plugin|skin|extend|lib|install)/.*\.php$ / [R=301,QSD,L]
 RewriteCond %{THE_REQUEST} \s/+index\.php[\s?]
 RewriteRule ^index\.php$ / [R=301,QSD,L]
 </IfModule>
@@ -92,7 +96,7 @@ if ($a === 'undo') {
     copy(end($b), $ht); echo "restored from " . basename(end($b)) . "\n"; exit;
 }
 if ($a === 'test') {
-    $paths = array('/', '/index.php', '/qa/write', '/bbs/write.php?bo_table=qa', '/qa', '/qa/14', '/qa/124', '/bbs/board.php?bo_table=qa', '/bbs/board.php?bo_table=qa&wr_id=14', '/bbs/write_update.php?bo_table=qa', '/data/file/qa/', '/bbs/new.php', '/bbs/search.php?stx=a', '/rss/qa',
+    $paths = array('/', '/index.php', '/qa/write', '/bbs/write.php?bo_table=qa', '/qa', '/qa/14', '/qa/124', '/bbs/board.php?bo_table=qa', '/bbs/board.php?bo_table=qa&wr_id=14', '/bbs/write_update.php?bo_table=qa', '/data/file/qa/', '/bbs/new.php', '/bbs/faq.php', '/bbs/current_connect.php', '/bbs/board.php', '/theme/sample82/', '/theme/sample82/index.php', '/theme/sample82/sub/b1.php?x=1', '/theme/sample82/css/default.css', '/img/003d5c315aff.png', '/api/admin.php', '/tl-sync.php?x=1', '/bbs/search.php?stx=a', '/rss/qa',
         '/theme/sample82/sub/a1.php', '/theme/sample82/sub/a2.php', '/theme/sample82/sub/a3.php', '/theme/sample82/sub/b1.php', '/theme/sample82/sub/b2.php', '/theme/sample82/sub/b3.php', '/theme/sample82/sub/b4.php', '/theme/sample82/sub/b5.php', '/theme/sample82/sub/b6.php',
         '/about', '/company', '/content/privacy', '/notice', '/notice/1', '/client', '/work', '/work/4', '/bbs/login.php', '/adm/', '/index.html', '/api/inquiry.php');
     $hosts = array('https://trendylab.co.kr', 'https://www.trendylab.co.kr');
