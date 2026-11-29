@@ -36,6 +36,8 @@ RewriteCond %{QUERY_STRING} (^|&)bo_table=qa(&|$)
 RewriteRule ^bbs/ - [G]
 RewriteRule ^rss/qa/?$ - [G]
 RewriteRule ^data/file/qa(/|$) - [F]
+# site-wide recent-posts and search pages can list old inquiry titles -> home
+RewriteRule ^bbs/(new|search)\.php$ / [R=301,QSD,L]
 # old pages -> matching new pages
 RewriteRule ^theme/sample82/sub/a[123]\.php$ /#about [R=301,NE,QSD,L]
 RewriteRule ^theme/sample82/sub/b1\.php$ /#services/seo [R=301,NE,QSD,L]
@@ -90,7 +92,7 @@ if ($a === 'undo') {
     copy(end($b), $ht); echo "restored from " . basename(end($b)) . "\n"; exit;
 }
 if ($a === 'test') {
-    $paths = array('/', '/index.php', '/qa/write', '/bbs/write.php?bo_table=qa', '/qa', '/qa/14', '/qa/124', '/bbs/board.php?bo_table=qa', '/bbs/board.php?bo_table=qa&wr_id=14', '/bbs/write_update.php?bo_table=qa', '/data/file/qa/',
+    $paths = array('/', '/index.php', '/qa/write', '/bbs/write.php?bo_table=qa', '/qa', '/qa/14', '/qa/124', '/bbs/board.php?bo_table=qa', '/bbs/board.php?bo_table=qa&wr_id=14', '/bbs/write_update.php?bo_table=qa', '/data/file/qa/', '/bbs/new.php', '/bbs/search.php?stx=a', '/rss/qa',
         '/theme/sample82/sub/a1.php', '/theme/sample82/sub/a2.php', '/theme/sample82/sub/a3.php', '/theme/sample82/sub/b1.php', '/theme/sample82/sub/b2.php', '/theme/sample82/sub/b3.php', '/theme/sample82/sub/b4.php', '/theme/sample82/sub/b5.php', '/theme/sample82/sub/b6.php',
         '/about', '/company', '/content/privacy', '/notice', '/notice/1', '/client', '/work', '/work/4', '/bbs/login.php', '/adm/', '/index.html', '/api/inquiry.php');
     $hosts = array('https://trendylab.co.kr', 'https://www.trendylab.co.kr');
