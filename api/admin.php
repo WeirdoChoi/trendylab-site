@@ -59,12 +59,12 @@ if (!is_file($store)) { file_put_contents($store, "<?php exit; ?>\n", LOCK_EX); 
 $fp = fopen($store, 'c+');
 if (!$fp || !flock($fp, LOCK_EX)) { tl_out(500, array('ok' => false)); }
 $rows = tl_rows($fp);
-if ($a === 'set' || $a === 'del') {
+if ($a === 'set' || $a === 'del' || $a === 'seen') {
     $id = isset($in['id']) && is_string($in['id']) ? $in['id'] : '';
     $st = isset($in['st']) && in_array($in['st'], array('new', 'ing', 'done'), true) ? $in['st'] : '';
     $out = array(); $hit = false;
     foreach ($rows as $r) {
-        if ($r['id'] === $id) { $hit = true; if ($a === 'del') { continue; } if ($st !== '') { $r['st'] = $st; } }
+        if ($r['id'] === $id) { $hit = true; if ($a === 'del') { continue; } if ($a === 'seen') { if (empty($r['sv'])) { date_default_timezone_set('Asia/Seoul'); $r['sv'] = date('Y-m-d H:i:s'); } } elseif ($st !== '') { $r['st'] = $st; } }
         $out[] = $r;
     }
     if (!$hit || ($a === 'set' && $st === '')) { flock($fp, LOCK_UN); tl_out(404, array('ok' => false)); }
