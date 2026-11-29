@@ -28,6 +28,9 @@ $BLOCK = <<<'HT'
 RewriteEngine On
 RewriteRule ^(g4_import|g4_import_run)\.php$ - [G]
 RewriteRule ^(cuts|ending|ep1-preview)\.html$ - [G]
+# old gnuboard admin and login closed (files and DB kept)
+RewriteRule ^adm(/|$) - [G]
+RewriteRule ^bbs/(login|login_check|logout|register|register_form|register_form_update|register_result|password|password_lost|password_lost2|member_confirm|member_leave)\.php$ - [G]
 </IfModule>
 <IfModule mod_headers.c>
 Header always set X-Content-Type-Options "nosniff"
@@ -62,7 +65,7 @@ if ($a === 'undo') {
     copy(end($b), $ht); echo "restored from " . basename(end($b)) . "\n"; exit;
 }
 if ($a === 'test') {
-    $paths = array('/', '/g4_import.php', '/g4_import_run.php', '/cuts.html', '/ending.html', '/ep1-preview.html', '/qa/write', '/qa/14', '/theme/sample82/sub/b1.php', '/adm/', '/sitemap.xml', '/robots.txt', '/api/inquiry.php', '/v/cut9b.mp4', '/img/003d5c315aff.png');
+    $paths = array('/', '/g4_import.php', '/g4_import_run.php', '/cuts.html', '/ending.html', '/ep1-preview.html', '/qa/write', '/qa/14', '/theme/sample82/sub/b1.php', '/adm/', '/adm/index.php', '/adm/board_list.php', '/bbs/login.php', '/bbs/login_check.php', '/bbs/register.php', '/sitemap.xml', '/robots.txt', '/api/inquiry.php', '/v/cut9b.mp4', '/img/003d5c315aff.png');
     $hosts = array('https://trendylab.co.kr', 'https://www.trendylab.co.kr');
     foreach ($hosts as $h) {
         echo "\n== $h\n";
