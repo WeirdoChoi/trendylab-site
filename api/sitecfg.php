@@ -39,6 +39,9 @@ Header always set Referrer-Policy "strict-origin-when-cross-origin"
 <FilesMatch "^[0-9a-f]{12}\.(png|jpg)$">
 Header set Cache-Control "public, max-age=31536000, immutable"
 </FilesMatch>
+<FilesMatch "\.mp4$">
+Header set Cache-Control "public, max-age=2592000"
+</FilesMatch>
 </IfModule>
 # TL-SITE END
 
