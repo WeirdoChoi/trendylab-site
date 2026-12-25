@@ -35,3 +35,24 @@ function tl_str($in, $k, $max, $multi = false) {
     if (!$multi) { $v = str_replace("\n", ' ', $v); }
     return mb_substr(trim($v), 0, $max, 'UTF-8');
 }
+
+// Sliding 10-minute counter per key, read and written under one lock so parallel requests cannot slip past it.
+// $op 1: add one hit unless $max is reached. $op -1: clear the key. Returns the hits before this call.
+function tl_hits($file, $key, $max, $op) {
+    $fp = @fopen($file, 'c+');
+    if (!$fp) { return 0; }
+    if (!flock($fp, LOCK_EX)) { fclose($fp); return 0; }
+    $d = json_decode((string) stream_get_contents($fp), true);
+    if (!is_array($d)) { $d = array(); }
+    $now = time();
+    foreach ($d as $k => $ts) {
+        $d[$k] = is_array($ts) ? array_values(array_filter($ts, function ($x) use ($now) { return $now - $x < 600; })) : array();
+        if (!$d[$k]) { unset($d[$k]); }
+    }
+    $n = isset($d[$key]) ? count($d[$key]) : 0;
+    if ($op === 1 && $n < $max) { $d[$key][] = $now; }
+    if ($op === -1) { unset($d[$key]); }
+    ftruncate($fp, 0); rewind($fp); @fwrite($fp, json_encode($d)); fflush($fp);
+    flock($fp, LOCK_UN); fclose($fp);
+    return $n;
+}

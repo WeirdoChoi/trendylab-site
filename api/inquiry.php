@@ -22,14 +22,7 @@ if ($r['t'] === '' && $r['e'] === '') { tl_out(422, array('ok' => false, 'error'
 $dir = tl_dir();
 $ip = isset($_SERVER['REMOTE_ADDR']) ? $_SERVER['REMOTE_ADDR'] : '';
 // at most 5 inquiries per address in 10 minutes
-$rlf = $dir . '/rate.json';
-$rl = is_file($rlf) ? (json_decode(file_get_contents($rlf), true) ?: array()) : array();
-$now = time();
-foreach ($rl as $k => $ts) { $rl[$k] = array_values(array_filter($ts, function ($x) use ($now) { return $now - $x < 600; })); if (!$rl[$k]) { unset($rl[$k]); } }
-$key = md5($ip);
-if (isset($rl[$key]) && count($rl[$key]) >= 5) { tl_out(429, array('ok' => false, 'error' => 'too_many')); }
-$rl[$key][] = $now;
-@file_put_contents($rlf, json_encode($rl), LOCK_EX);
+if (tl_hits($dir . '/rate.json', md5($ip), 5, 1) >= 5) { tl_out(429, array('ok' => false, 'error' => 'too_many')); }
 
 date_default_timezone_set('Asia/Seoul');
 $r['id'] = date('ymdHis') . '-' . substr(md5(uniqid('', true)), 0, 6);
@@ -37,10 +30,18 @@ $r['at'] = date('Y-m-d H:i:s');
 $r['ip'] = $ip;
 $r['st'] = 'new';
 $store = $dir . '/inquiries.php';
-if (!is_file($store)) { file_put_contents($store, "<?php exit; ?>\n", LOCK_EX); }
-if (file_put_contents($store, json_encode($r, JSON_UNESCAPED_UNICODE) . "\n", FILE_APPEND | LOCK_EX) === false) {
-    tl_out(500, array('ok' => false, 'error' => 'store'));
-}
+// Append under a lock. If the disk is full, take the partial line back out and report the failure.
+$fp = @fopen($store, 'c+');
+if (!$fp || !flock($fp, LOCK_EX)) { tl_out(500, array('ok' => false, 'error' => 'store')); }
+fseek($fp, 0, SEEK_END);
+$size = ftell($fp);
+$line = json_encode($r, JSON_UNESCAPED_UNICODE | JSON_INVALID_UTF8_SUBSTITUTE) . "\n";
+if ($size === 0) { $line = "<?php exit; ?>\n" . $line; }
+else { fseek($fp, -1, SEEK_END); if (fgetc($fp) !== "\n") { $line = "\n" . $line; } fseek($fp, 0, SEEK_END); }
+$ok = @fwrite($fp, $line) === strlen($line) && fflush($fp);
+if (!$ok) { ftruncate($fp, $size); }
+flock($fp, LOCK_UN); fclose($fp);
+if (!$ok) { tl_out(500, array('ok' => false, 'error' => 'store')); }
 
 $cfg = tl_cfg();
 $sent = false;

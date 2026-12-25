@@ -78,7 +78,7 @@ HT;
 function strip_block($s) { return preg_replace('/# TL-OLDSITE BEGIN.*?# TL-OLDSITE END\r?\n?\r?\n?/s', '', $s); }
 
 if ($a === 'show') {
-    echo "server: " . htmlspecialchars($_SERVER['SERVER_SOFTWARE']) . "\n.htaccess bytes=" . filesize($ht) . " sha1=" . sha1_file($ht) . "\n---\n" . htmlspecialchars(file_get_contents($ht)) . "\n---\nbackups: " . implode(', ', array_map('basename', glob("$dir/htaccess-*.bak"))) . "\n";
+    echo "server: " . htmlspecialchars($_SERVER['SERVER_SOFTWARE']) . "\n.htaccess bytes=" . filesize($ht) . " sha1=" . sha1_file($ht) . "\n---\n" . htmlspecialchars(file_get_contents($ht)) . "\n---\nbackups: " . implode(', ', array_map('basename', glob("$dir/htaccess-2*.bak"))) . "\n";
     exit;
 }
 if ($a === 'apply') {
@@ -91,7 +91,7 @@ if ($a === 'apply') {
     $a = 'test';
 }
 if ($a === 'undo') {
-    $b = glob("$dir/htaccess-*.bak"); sort($b);
+    $b = glob("$dir/htaccess-2*.bak"); sort($b);
     if (!$b) { echo "no backup\n"; exit; }
     copy(end($b), $ht); echo "restored from " . basename(end($b)) . "\n"; exit;
 }
