@@ -991,6 +991,13 @@ svg.li{width:26px;height:26px;fill:none;stroke:currentColor;stroke-width:1.5;str
 .ct #fm .btn{grid-column:2;justify-self:end;width:min(100%,380px)}
 @media (max-width:1040px){.ct #fm .btn{grid-column:1/-1;width:100%}}
 @media (max-width:640px){.ct #fm{grid-template-columns:1fr;gap:22px}}
+.ct #fm > .ag{grid-column:1;align-self:center;display:flex;align-items:flex-start;gap:10px;font-size:15px;font-weight:500;color:#111;cursor:pointer}
+.ct #fm .ag input{width:20px;height:20px;accent-color:#111;margin:3px 0 0;flex:none}.ct #fm .ag input:focus{box-shadow:none}
+.ct #fm .ag input:focus-visible{outline:2px solid var(--k);outline-offset:2px}
+.ct #fm .ag i{font-style:normal;opacity:.45}
+.ct #fm .ag a{text-decoration:underline;text-underline-offset:3px;margin-left:2px;white-space:nowrap}
+@media (max-width:1040px){.ct #fm > .ag{grid-column:1/-1}}
+@media (max-width:380px){.ct #fm .ag a{margin-left:0}}
 
 /* bento: platform logos in label spot */
 .bt .c .e{display:none}
@@ -1299,6 +1306,7 @@ body.cine .hd,body.cine .ft,body.cine .mm{display:none!important}
 <div class="r2"><label>연락처<input name="t" type="tel" autocomplete="tel"></label><label>이메일<input name="e" type="email" autocomplete="email"></label></div>
 <div class="lb">관심 서비스<div class="chk"><label><input type="checkbox" name="s" value="cafe"><span>카페 침투 / 커뮤니티</span></label><label><input type="checkbox" name="s" value="seo"><span>네이버 SEO</span></label><label><input type="checkbox" name="s" value="review"><span>체험단</span></label><label><input type="checkbox" name="s" value="instagram"><span>인스타그램</span></label><label><input type="checkbox" name="s" value="youtube"><span>유튜브</span></label><label><input type="checkbox" name="s" value="x"><span>X (트위터)</span></label><label><input type="checkbox" name="s" value="tiktok"><span>틱톡</span></label><label><input type="checkbox" name="s" value="threads"><span>스레드</span></label><label><input type="checkbox" name="s" value="imc"><span>종합 마케팅</span></label></div></div>
 <label>문의 내용<textarea name="m" rows="4"></textarea></label>
+<label class="ag"><input type="checkbox" name="ag" required><span>개인정보 수집 및 이용에 동의합니다. <i>*</i> <a href="#privacy" target="_blank" rel="noopener">내용 보기</a></span></label>
 <button class="btn f" type="submit">문의 보내기</button><p class="msg" id="msg" role="status"></p></form></section>
 </div>
 <!-- ADMIN -->
@@ -1385,6 +1393,7 @@ function tlSend(f,mode,ok){const fd=new FormData(f),g=k=>(fd.get(k)||'').toStrin
 const m=f.querySelector('.msg'),bt=f.querySelector('button[type=submit]');
 const say=t=>{if(m){m.textContent=t;m.style.color='#d92c2c';}};
 if(!g('t')&&!g('e')){say('연락처나 이메일 중 하나는 적어 주세요');return;}
+const ag=f.elements.ag;if(ag&&!ag.checked){say('개인정보 수집 및 이용에 동의해 주세요');ag.focus();return;}
 if(bt)bt.disabled=true;if(m){m.textContent='보내는 중입니다.';m.style.color='';}
 fetch('api/inquiry.php',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({mode:mode,b:g('b'),n:g('n'),r:g('r'),t:g('t'),e:g('e'),s:fd.getAll('s'),m:g('m')})})
 .then(r=>r.json().catch(()=>({ok:false}))).then(j=>{if(j&&j.ok){ok();return;}
